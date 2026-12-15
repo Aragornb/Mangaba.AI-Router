@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Instalador comunitário independente do Mangaba.AI Router para Google Antigravity, GitHub Copilot (VS Code), OpenAI Codex CLI e Claude Code")]
 [assembly: AssemblyCompany("Breno Aragão — Contribuição independente à comunidade mangaba.ai")]
 [assembly: AssemblyProduct("Mangaba.AI Router")]
-[assembly: AssemblyVersion("1.4.2.0")]
-[assembly: AssemblyFileVersion("1.4.2.0")]
+[assembly: AssemblyVersion("1.4.3.0")]
+[assembly: AssemblyFileVersion("1.4.3.0")]
 
 namespace MangabaRouterSetup
 {
@@ -508,6 +508,8 @@ namespace MangabaRouterSetup
                 WriteUtf8(configPath, finalToml);
 
                 Directory.CreateDirectory(binDir);
+                string cliScriptsDir = Path.Combine(vaultDir, "scripts");
+                Directory.CreateDirectory(cliScriptsDir);
                 string codexPs1 =
                     "$ErrorActionPreference = 'Stop'\n" +
                     "Add-Type -AssemblyName System.Security\n" +
@@ -519,10 +521,11 @@ namespace MangabaRouterSetup
                     "& codex -p mangaba @args\n";
                 string codexCmd =
                     "@echo off\r\n" +
-                    "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0codex-mangaba.ps1\" %*\r\n";
+                    "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\\scripts\\run-codex.ps1\" %*\r\n";
 
-                WriteUtf8(Path.Combine(binDir, "codex-mangaba.ps1"), codexPs1);
+                WriteUtf8(Path.Combine(cliScriptsDir, "run-codex.ps1"), codexPs1);
                 WriteUtf8(Path.Combine(binDir, "codex-mangaba.cmd"), codexCmd);
+                try { File.Delete(Path.Combine(binDir, "codex-mangaba.ps1")); } catch { }
                 createdCliLauncher = true;
 
                 if (opts.ModifyUserPath)
@@ -541,6 +544,8 @@ namespace MangabaRouterSetup
             {
                 report(76, "Configurando launcher do Claude Code (claude-mangaba)...");
                 Directory.CreateDirectory(binDir);
+                string cliScriptsDir2 = Path.Combine(vaultDir, "scripts");
+                Directory.CreateDirectory(cliScriptsDir2);
 
                 string claudePs1 =
                     "$ErrorActionPreference = 'Stop'\n" +
@@ -565,10 +570,11 @@ namespace MangabaRouterSetup
 
                 string claudeCmd =
                     "@echo off\r\n" +
-                    "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0claude-mangaba.ps1\" %*\r\n";
+                    "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\\scripts\\run-claude.ps1\" %*\r\n";
 
-                WriteUtf8(Path.Combine(binDir, "claude-mangaba.ps1"), claudePs1);
+                WriteUtf8(Path.Combine(cliScriptsDir2, "run-claude.ps1"), claudePs1);
                 WriteUtf8(Path.Combine(binDir, "claude-mangaba.cmd"), claudeCmd);
+                try { File.Delete(Path.Combine(binDir, "claude-mangaba.ps1")); } catch { }
                 createdCliLauncher = true;
 
                 report(82, "[OK] Claude Code configurado (orquestrador: " + orchestrator + ", comando: 'claude-mangaba').");
@@ -1482,9 +1488,9 @@ namespace MangabaRouterSetup
                     Path.Combine(userRoot, @".gemini\config\plugins\mangaba-router\skills\mangaba-router\SKILL.md"),
                     Path.Combine(appDataRoot, @"Code\User\mcp.json"),
                     Path.Combine(userRoot, @".codex\config.toml"),
-                    Path.Combine(localAppRoot, @"mangaba-router\bin\codex-mangaba.ps1"),
+                    Path.Combine(localAppRoot, @"mangaba-router\scripts\run-codex.ps1"),
                     Path.Combine(localAppRoot, @"mangaba-router\bin\codex-mangaba.cmd"),
-                    Path.Combine(localAppRoot, @"mangaba-router\bin\claude-mangaba.ps1"),
+                    Path.Combine(localAppRoot, @"mangaba-router\scripts\run-claude.ps1"),
                     Path.Combine(localAppRoot, @"mangaba-router\bin\claude-mangaba.cmd"),
                 };
                 foreach (string f in expected)
@@ -1513,7 +1519,7 @@ namespace MangabaRouterSetup
                 string codexTomlOut = File.ReadAllText(Path.Combine(userRoot, @".codex\config.toml"));
                 if (!codexTomlOut.Contains("[profiles.mangaba]") || !codexTomlOut.Contains("model = \"mangaba-auto\"") || !codexTomlOut.Contains("[mcp_servers.mangaba-ai]"))
                     throw new Exception("Perfil/MCP do Mangaba ausente no Codex");
-                string claudePs1 = File.ReadAllText(Path.Combine(localAppRoot, @"mangaba-router\bin\claude-mangaba.ps1"));
+                string claudePs1 = File.ReadAllText(Path.Combine(localAppRoot, @"mangaba-router\scripts\run-claude.ps1"));
                 if (!claudePs1.Contains("ANTHROPIC_BASE_URL = 'https://mangabarouter.store'") || !claudePs1.Contains("ANTHROPIC_MODEL = 'mangaba-auto'"))
                     throw new Exception("Configuração incorreta no Claude Code");
 
