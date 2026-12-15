@@ -1,0 +1,11 @@
+{
+  "name": "mangaba-ai",
+  "version": "1.0.0",
+  "description": "Plugin oficial comunitário do Mangaba.AI (gateway OpenAI/Anthropic/Embeddings/Rerank via MCP) para Claude Code.",
+  "author": {
+    "name": "Breno Aragão"
+  },
+  "homepage": "https://mangabarouter.store/docs",
+  "license": "MIT",
+  "keywords": ["mangaba", "mangaba-ai", "mcp", "ai-gateway", "openai", "anthropic", "embeddings", "rerank"]
+}

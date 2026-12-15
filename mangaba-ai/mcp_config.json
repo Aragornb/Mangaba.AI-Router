@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "mangaba-ai": {
+      "command": "node",
+      "type": "stdio",
+      "args": [
+        "${PLUGIN_ROOT}/mcp/server.mjs"
+      ],
+      "env": {
+        "MANGABA_BASE_URL": "https://mangabarouter.store/v1"
+      }
+    }
+  }
+}

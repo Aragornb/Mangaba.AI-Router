@@ -1,0 +1,19 @@
+{
+  "name": "mangaba-ai-marketplace",
+  "owner": {
+    "name": "Breno Aragão (comunidade mangaba.ai)"
+  },
+  "metadata": {
+    "description": "Catálogo comunitário do plugin Mangaba.AI para Claude Code.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "mangaba-ai",
+      "source": "./",
+      "description": "Conecta o Claude Code ao gateway Mangaba.AI via MCP (6 ferramentas: list_models, chat_completion, openai_responses, anthropic_messages, create_embeddings e rerank).",
+      "version": "1.0.0",
+      "keywords": ["mangaba", "mcp", "ai-gateway", "rag"]
+    }
+  ]
+}

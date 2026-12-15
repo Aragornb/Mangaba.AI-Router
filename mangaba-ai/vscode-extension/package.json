@@ -1,0 +1,63 @@
+{
+  "name": "mangaba-ai",
+  "displayName": "Mangaba.AI",
+  "description": "Integração oficial comunitária do Mangaba.AI (MCP Server com OpenAI Chat/Responses, Anthropic Messages, Embeddings e Rerank) para VS Code.",
+  "version": "1.0.0",
+  "publisher": "SEU-PUBLISHER-ID",
+  "license": "MIT",
+  "icon": "icon.png",
+  "homepage": "https://mangabarouter.store/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aragornb/Mangaba.AI-Router"
+  },
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "mangaba",
+    "mangaba-ai",
+    "mcp",
+    "ai-gateway",
+    "openai",
+    "anthropic",
+    "embeddings",
+    "rerank"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "mangaba-ai.setApiKey",
+        "title": "Mangaba.AI: Configurar Chave da API"
+      },
+      {
+        "command": "mangaba-ai.clearApiKey",
+        "title": "Mangaba.AI: Remover Chave da API"
+      }
+    ],
+    "configuration": {
+      "title": "Mangaba.AI",
+      "properties": {
+        "mangabaAi.baseUrl": {
+          "type": "string",
+          "default": "https://mangabarouter.store/v1",
+          "description": "URL base da API do Mangaba.AI (com /v1)."
+        }
+      }
+    },
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "mangaba-ai.mcpProvider",
+        "label": "Mangaba.AI"
+      }
+    ]
+  }
+}

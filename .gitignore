@@ -1,0 +1,9 @@
+*.dpapi
+*.key
+.env
+.env.*
+*.bak
+*.vsix
+node_modules/
+.DS_Store
+Thumbs.db

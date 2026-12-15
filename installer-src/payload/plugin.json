@@ -1,0 +1,12 @@
+{
+  "name": "mangaba-router",
+  "displayName": "Mangaba Router",
+  "version": "1.1.0",
+  "description": "Integração com o gateway de IA Mangaba Router (compatível com OpenAI e Anthropic) via servidor MCP local para listar modelos, chat completions, Responses API, Anthropic Messages, embeddings e rerank.",
+  "homepage": "https://mangabarouter.store/console/onboarding",
+  "suggestedPrompts": [
+    "Liste os modelos disponíveis no Mangaba Router",
+    "Peça uma segunda opinião ao Mangaba Router sobre este código",
+    "Gere embeddings ou reordene documentos com rerank usando o Mangaba Router"
+  ]
+}

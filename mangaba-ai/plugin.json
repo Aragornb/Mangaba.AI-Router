@@ -1,0 +1,14 @@
+{
+  "name": "mangaba-ai",
+  "displayName": "Mangaba.AI",
+  "version": "1.0.0",
+  "description": "Integração genérica com o gateway Mangaba.AI (https://mangabarouter.store/v1) via MCP para listar modelos, OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, embeddings e rerank.",
+  "homepage": "https://mangabarouter.store/docs",
+  "author": "Breno Aragão (contribuição independente à comunidade mangaba.ai)",
+  "license": "MIT",
+  "suggestedPrompts": [
+    "Liste os modelos disponíveis no Mangaba.AI",
+    "Use o Mangaba.AI para revisar este código",
+    "Gere embeddings ou reordene documentos com rerank usando o Mangaba.AI"
+  ]
+}
