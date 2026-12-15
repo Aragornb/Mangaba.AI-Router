@@ -1,9 +1,7 @@
-# Configuração do OpenAI Codex CLI para Mangaba.AI
-# Copie para ~/.codex/config.toml (Windows: %USERPROFILE%\.codex\config.toml)
-# e defina MANGABA_API_KEY no ambiente (ou use o instalador DPAPI).
-
-model = "mangaba-auto"
-model_provider = "mangaba"
+# Configuração do OpenAI Codex para Mangaba.AI (preserva modelos OpenAI no Codex Desktop App)
+# Adicione ao final de ~/.codex/config.toml (Windows: %USERPROFILE%\.codex\config.toml)
+# Uso no terminal com Mangaba.AI: codex -p mangaba
+# No Codex Desktop App: seus modelos OpenAI continuam funcionando normalmente + ferramentas MCP 'mangaba-ai'.
 
 [model_providers.mangaba]
 name = "Mangaba.AI"
@@ -11,10 +9,14 @@ base_url = "https://mangabarouter.store/v1"
 env_key = "MANGABA_API_KEY"
 wire_api = "responses"
 
-# Servidor MCP opcional no Codex CLI (substitua o caminho para mcp/server.mjs):
+[profiles.mangaba]
+model = "mangaba-auto"
+model_provider = "mangaba"
+
 [mcp_servers.mangaba-ai]
 command = "node"
 args = ["/caminho/para/mangaba-ai/mcp/server.mjs"]
 
 [mcp_servers.mangaba-ai.env]
 MANGABA_BASE_URL = "https://mangabarouter.store/v1"
+MANGABA_DEFAULT_MODEL = "mangaba-auto"

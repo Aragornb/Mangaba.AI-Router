@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Instalador comunitário independente do Mangaba.AI Router para Google Antigravity, GitHub Copilot (VS Code), OpenAI Codex CLI e Claude Code")]
 [assembly: AssemblyCompany("Breno Aragão — Contribuição independente à comunidade mangaba.ai")]
 [assembly: AssemblyProduct("Mangaba.AI Router")]
-[assembly: AssemblyVersion("1.4.1.0")]
-[assembly: AssemblyFileVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyFileVersion("1.4.2.0")]
 
 namespace MangabaRouterSetup
 {
@@ -458,30 +458,54 @@ namespace MangabaRouterSetup
             string binDir = Path.Combine(vaultDir, "bin");
             bool createdCliLauncher = false;
 
-            // 4. OpenAI Codex CLI
+            // 4. OpenAI Codex (Perfil isolado [profiles.mangaba] + MCP [mcp_servers.mangaba-ai] — preserva modelos OpenAI no Codex App)
             if (opts.InstallCodex)
             {
-                report(64, "Configurando OpenAI Codex CLI (~/.codex/config.toml)...");
+                report(64, "Configurando OpenAI Codex (perfil [profiles.mangaba] + MCP sem sobrescrever OpenAI)...");
+                WriteUtf8(sharedMcpPath, serverMjs);
                 string codexDir = Path.Combine(opts.UserProfileRoot, ".codex");
                 Directory.CreateDirectory(codexDir);
                 string configPath = Path.Combine(codexDir, "config.toml");
+                string existingToml = "";
                 if (File.Exists(configPath))
                 {
                     string backupPath = configPath + ".bak";
                     File.Copy(configPath, backupPath, true);
                     report(66, "[OK] Backup criado em: " + backupPath);
+                    existingToml = File.ReadAllText(configPath, Encoding.UTF8);
+                    // Remove apenas blocos antigos do Mangaba, preservando OpenAI, [plugins.*], [desktop], etc.
+                    existingToml = Regex.Replace(existingToml, @"(?m)^#\s*Gerado pelo Instalador Mangaba(?:\.AI)? Router\r?\n", "");
+                    existingToml = Regex.Replace(existingToml, @"(?m)^#\s*Mangaba\.AI[^\r\n]*\r?\n", "");
+                    existingToml = Regex.Replace(existingToml, @"(?m)^model\s*=\s*""mangaba-[^""]*""\r?\n", "");
+                    existingToml = Regex.Replace(existingToml, @"(?m)^model_provider\s*=\s*""mangaba""\r?\n", "");
+                    existingToml = Regex.Replace(existingToml, @"(?ms)^\[model_providers\.mangaba\].*?(?=^\[|\z)", "");
+                    existingToml = Regex.Replace(existingToml, @"(?ms)^\[profiles\.mangaba\].*?(?=^\[|\z)", "");
+                    existingToml = Regex.Replace(existingToml, @"(?ms)^\[mcp_servers\.mangaba-ai(?:\.env)?\].*?(?=^\[|\z)", "");
+                    existingToml = existingToml.Trim();
                 }
 
-                string codexToml =
-                    "# Gerado pelo Instalador Mangaba.AI Router\n" +
-                    "model = \"" + orchestrator + "\"\n" +
-                    "model_provider = \"mangaba\"\n\n" +
+                string escapedSharedMcp = JsonEscape(sharedMcpPath);
+                string mangabaToml =
+                    "# Mangaba.AI (Perfil isolado + MCP — preserva modelos OpenAI no Codex Desktop App)\n" +
                     "[model_providers.mangaba]\n" +
                     "name = \"Mangaba.AI\"\n" +
                     "base_url = \"" + baseUrlV1 + "\"\n" +
                     "env_key = \"MANGABA_API_KEY\"\n" +
-                    "wire_api = \"responses\"\n";
-                WriteUtf8(configPath, codexToml);
+                    "wire_api = \"responses\"\n\n" +
+                    "[profiles.mangaba]\n" +
+                    "model = \"" + orchestrator + "\"\n" +
+                    "model_provider = \"mangaba\"\n\n" +
+                    "[mcp_servers.mangaba-ai]\n" +
+                    "command = \"node\"\n" +
+                    "args = [\"" + escapedSharedMcp + "\"]\n\n" +
+                    "[mcp_servers.mangaba-ai.env]\n" +
+                    "MANGABA_BASE_URL = \"" + baseUrlV1 + "\"\n" +
+                    "MANGABA_DEFAULT_MODEL = \"" + orchestrator + "\"\n";
+
+                string finalToml = string.IsNullOrEmpty(existingToml)
+                    ? mangabaToml
+                    : existingToml + "\n\n" + mangabaToml;
+                WriteUtf8(configPath, finalToml);
 
                 Directory.CreateDirectory(binDir);
                 string codexPs1 =
@@ -492,7 +516,7 @@ namespace MangabaRouterSetup
                     "$b64 = [IO.File]::ReadAllText($vaultFile).Trim()\n" +
                     "$dec = [Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($b64), $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)\n" +
                     "$env:MANGABA_API_KEY = [Text.Encoding]::UTF8.GetString($dec).Trim()\n" +
-                    "& codex @args\n";
+                    "& codex -p mangaba @args\n";
                 string codexCmd =
                     "@echo off\r\n" +
                     "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0codex-mangaba.ps1\" %*\r\n";
@@ -505,11 +529,11 @@ namespace MangabaRouterSetup
                 {
                     Environment.SetEnvironmentVariable("MANGABA_API_KEY", opts.ApiKey.Trim(), EnvironmentVariableTarget.User);
                     BroadcastEnvironmentChange();
-                    report(69, "[OK] Variável de ambiente do usuário MANGABA_API_KEY configurada (exigida pelo Codex App / extensão VS Code).");
+                    report(69, "[OK] Variável de ambiente do usuário MANGABA_API_KEY configurada.");
                 }
 
-                report(70, "[OK] Codex configurado (orquestrador: " + orchestrator + ", comando: 'codex-mangaba' ou Codex direto).");
-                summary.Add("OpenAI Codex: " + configPath + " (MANGABA_API_KEY configurada; reinicie o Codex/VS Code ou execute 'codex-mangaba')");
+                report(70, "[OK] Codex configurado (modelos OpenAI preservados + perfil 'codex-mangaba' + MCP 'mangaba-ai').");
+                summary.Add("OpenAI Codex: " + configPath + " (OpenAI preservado no App + MCP 'mangaba-ai' + CLI 'codex-mangaba')");
             }
 
             // 5. Claude Code (Anthropic Messages API)
@@ -1486,8 +1510,9 @@ namespace MangabaRouterSetup
                     throw new Exception("mangaba-auto ausente no Antigravity");
                 if (!File.ReadAllText(Path.Combine(appDataRoot, @"Code\User\mcp.json")).Contains("mangaba-auto"))
                     throw new Exception("mangaba-auto ausente no Copilot/VS Code");
-                if (!File.ReadAllText(Path.Combine(userRoot, @".codex\config.toml")).Contains("model = \"mangaba-auto\""))
-                    throw new Exception("mangaba-auto ausente no Codex");
+                string codexTomlOut = File.ReadAllText(Path.Combine(userRoot, @".codex\config.toml"));
+                if (!codexTomlOut.Contains("[profiles.mangaba]") || !codexTomlOut.Contains("model = \"mangaba-auto\"") || !codexTomlOut.Contains("[mcp_servers.mangaba-ai]"))
+                    throw new Exception("Perfil/MCP do Mangaba ausente no Codex");
                 string claudePs1 = File.ReadAllText(Path.Combine(localAppRoot, @"mangaba-router\bin\claude-mangaba.ps1"));
                 if (!claudePs1.Contains("ANTHROPIC_BASE_URL = 'https://mangabarouter.store'") || !claudePs1.Contains("ANTHROPIC_MODEL = 'mangaba-auto'"))
                     throw new Exception("Configuração incorreta no Claude Code");
