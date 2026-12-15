@@ -1,8 +1,8 @@
 {
   "name": "mangaba-ai",
   "displayName": "Mangaba.AI",
-  "description": "Integração oficial comunitária do Mangaba.AI (MCP Server com OpenAI Chat/Responses, Anthropic Messages, Embeddings e Rerank) para VS Code.",
-  "version": "1.0.0",
+  "description": "Integração comunitária do Mangaba.AI via MCP com painel lateral de atividade e tokens.",
+  "version": "1.1.0",
   "publisher": "SEU-PUBLISHER-ID",
   "license": "MIT",
   "icon": "icon.png",
@@ -14,35 +14,33 @@
   "engines": {
     "vscode": "^1.99.0"
   },
-  "categories": [
-    "AI",
-    "Other"
-  ],
-  "keywords": [
-    "mangaba",
-    "mangaba-ai",
-    "mcp",
-    "ai-gateway",
-    "openai",
-    "anthropic",
-    "embeddings",
-    "rerank"
-  ],
+  "categories": ["AI", "Other"],
+  "keywords": ["mangaba", "mangaba-ai", "mcp", "ai-gateway", "tokens", "activity"],
   "main": "./extension.js",
-  "activationEvents": [
-    "onStartupFinished"
-  ],
+  "activationEvents": ["onStartupFinished"],
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "mangaba-ai", "title": "Mangaba.AI", "icon": "icon.png" }
+      ]
+    },
+    "views": {
+      "mangaba-ai": [
+        { "id": "mangaba-ai.activity", "name": "Utilização", "icon": "icon.png" }
+      ]
+    },
     "commands": [
-      {
-        "command": "mangaba-ai.setApiKey",
-        "title": "Mangaba.AI: Configurar Chave da API"
-      },
-      {
-        "command": "mangaba-ai.clearApiKey",
-        "title": "Mangaba.AI: Remover Chave da API"
-      }
+      { "command": "mangaba-ai.setApiKey", "title": "Mangaba.AI: Configurar Chave da API" },
+      { "command": "mangaba-ai.clearApiKey", "title": "Mangaba.AI: Remover Chave da API" },
+      { "command": "mangaba-ai.refreshActivity", "title": "Mangaba.AI: Atualizar utilização" },
+      { "command": "mangaba-ai.clearActivity", "title": "Mangaba.AI: Limpar histórico local" }
     ],
+    "menus": {
+      "view/title": [
+        { "command": "mangaba-ai.refreshActivity", "when": "view == mangaba-ai.activity", "group": "navigation" },
+        { "command": "mangaba-ai.clearActivity", "when": "view == mangaba-ai.activity", "group": "navigation" }
+      ]
+    },
     "configuration": {
       "title": "Mangaba.AI",
       "properties": {
@@ -54,10 +52,7 @@
       }
     },
     "mcpServerDefinitionProviders": [
-      {
-        "id": "mangaba-ai.mcpProvider",
-        "label": "Mangaba.AI"
-      }
+      { "id": "mangaba-ai.mcpProvider", "label": "Mangaba.AI" }
     ]
   }
 }
