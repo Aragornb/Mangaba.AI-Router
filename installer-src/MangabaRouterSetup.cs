@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Net;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -15,8 +16,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Instalador comunitário independente do Mangaba.AI Router para Google Antigravity, GitHub Copilot (VS Code), OpenAI Codex CLI e Claude Code")]
 [assembly: AssemblyCompany("Breno Aragão — Contribuição independente à comunidade mangaba.ai")]
 [assembly: AssemblyProduct("Mangaba.AI Router")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 
 namespace MangabaRouterSetup
 {
@@ -39,6 +40,21 @@ namespace MangabaRouterSetup
     internal static class InstallerEngine
     {
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
+
+        [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
+        private static extern IntPtr SendMessageTimeout(
+            IntPtr hWnd, uint Msg, UIntPtr wParam, string lParam,
+            uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);
+
+        private static void BroadcastEnvironmentChange()
+        {
+            try
+            {
+                UIntPtr result;
+                SendMessageTimeout(new IntPtr(0xffff), 0x001A, UIntPtr.Zero, "Environment", 0x0002, 2000, out result);
+            }
+            catch { }
+        }
 
         private static readonly string[] CoreMangabaAgents = new string[]
         {
@@ -485,8 +501,15 @@ namespace MangabaRouterSetup
                 WriteUtf8(Path.Combine(binDir, "codex-mangaba.cmd"), codexCmd);
                 createdCliLauncher = true;
 
-                report(70, "[OK] Codex configurado (orquestrador: " + orchestrator + ", comando: 'codex-mangaba').");
-                summary.Add("OpenAI Codex CLI: " + configPath + " (execute 'codex-mangaba', orquestrador: " + orchestrator + ")");
+                if (opts.ModifyUserPath)
+                {
+                    Environment.SetEnvironmentVariable("MANGABA_API_KEY", opts.ApiKey.Trim(), EnvironmentVariableTarget.User);
+                    BroadcastEnvironmentChange();
+                    report(69, "[OK] Variável de ambiente do usuário MANGABA_API_KEY configurada (exigida pelo Codex App / extensão VS Code).");
+                }
+
+                report(70, "[OK] Codex configurado (orquestrador: " + orchestrator + ", comando: 'codex-mangaba' ou Codex direto).");
+                summary.Add("OpenAI Codex: " + configPath + " (MANGABA_API_KEY configurada; reinicie o Codex/VS Code ou execute 'codex-mangaba')");
             }
 
             // 5. Claude Code (Anthropic Messages API)
@@ -548,6 +571,7 @@ namespace MangabaRouterSetup
                         ? binDir
                         : userPath.TrimEnd(';') + ";" + binDir;
                     Environment.SetEnvironmentVariable("Path", newPath, EnvironmentVariableTarget.User);
+                    BroadcastEnvironmentChange();
                     report(87, "[OK] Adicionado ao PATH do usuário: " + binDir);
                 }
                 else
@@ -895,7 +919,7 @@ namespace MangabaRouterSetup
                 "• Orquestrador padrão: configura 'mangaba-auto' como orquestrador padrão e executa um teste de comunicação com os agentes Mangaba disponíveis na sua conta.\r\n" +
                 "• Google Antigravity (opcional): grava o plugin MCP em %USERPROFILE%\\.gemini\\config\\plugins\\mangaba-router\\ e valida tools/list via Node.js.\r\n" +
                 "• GitHub Copilot / VS Code (opcional): cria backup (.bak) se existir e registra o servidor MCP 'mangaba-ai' em %APPDATA%\\Code\\User\\mcp.json.\r\n" +
-                "• OpenAI Codex CLI (opcional): grava %USERPROFILE%\\.codex\\config.toml (com backup .bak) e cria o comando seguro 'codex-mangaba'.\r\n" +
+                "• OpenAI Codex (opcional): grava %USERPROFILE%\\.codex\\config.toml (com backup .bak), registra a variável de usuário MANGABA_API_KEY (exigida pela extensão/app do Codex) e cria o comando 'codex-mangaba'.\r\n" +
                 "• Claude Code (opcional): cria o comando seguro 'claude-mangaba' apontando para a Anthropic Messages API (base sem /v1).\r\n" +
                 "• PATH do usuário: adiciona %LOCALAPPDATA%\\mangaba-router\\bin ao PATH apenas do usuário atual (sem exigir Administrador).\r\n\r\n" +
                 "3. ISENÇÃO DE GARANTIAS E LIMITAÇÃO DE RESPONSABILIDADE\r\n" +
@@ -1346,7 +1370,7 @@ namespace MangabaRouterSetup
                         }
                         if (opts.InstallCodex)
                         {
-                            sb.AppendLine("• Codex CLI: abra um novo terminal e execute 'codex-mangaba'.");
+                            sb.AppendLine("• OpenAI Codex: feche e reabra o Codex / VS Code (para carregar MANGABA_API_KEY) ou execute 'codex-mangaba' em um novo terminal.");
                         }
                         if (opts.InstallClaudeCode)
                         {
