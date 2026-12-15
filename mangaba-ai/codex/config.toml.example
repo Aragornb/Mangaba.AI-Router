@@ -1,7 +1,6 @@
 # Configuração do OpenAI Codex para Mangaba.AI (preserva modelos OpenAI no Codex Desktop App)
 # Adicione ao final de ~/.codex/config.toml (Windows: %USERPROFILE%\.codex\config.toml)
-# Uso no terminal com Mangaba.AI: codex -p mangaba
-# No Codex Desktop App: seus modelos OpenAI continuam funcionando normalmente + ferramentas MCP 'mangaba-ai'.
+# Uso no terminal: codex -p mangaba | codex -p mangaba-coder | codex -p mangaba-titan | etc.
 
 [model_providers.mangaba]
 name = "Mangaba.AI"
@@ -11,6 +10,34 @@ wire_api = "responses"
 
 [profiles.mangaba]
 model = "mangaba-auto"
+model_provider = "mangaba"
+
+[profiles.mangaba-coder]
+model = "mangaba-coder"
+model_provider = "mangaba"
+
+[profiles.mangaba-titan]
+model = "mangaba-titan"
+model_provider = "mangaba"
+
+[profiles.mangaba-raciocinio]
+model = "mangaba-raciocinio"
+model_provider = "mangaba"
+
+[profiles.mangaba-agente]
+model = "mangaba-agente"
+model_provider = "mangaba"
+
+[profiles.mangaba-longo]
+model = "mangaba-longo"
+model_provider = "mangaba"
+
+[profiles.mangaba-fast]
+model = "mangaba-fast"
+model_provider = "mangaba"
+
+[profiles.mangaba-mini]
+model = "mangaba-mini"
 model_provider = "mangaba"
 
 [mcp_servers.mangaba-ai]

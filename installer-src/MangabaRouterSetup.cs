@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Instalador comunitário independente do Mangaba.AI Router para Google Antigravity, GitHub Copilot (VS Code), OpenAI Codex CLI e Claude Code")]
 [assembly: AssemblyCompany("Breno Aragão — Contribuição independente à comunidade mangaba.ai")]
 [assembly: AssemblyProduct("Mangaba.AI Router")]
-[assembly: AssemblyVersion("1.4.3.0")]
-[assembly: AssemblyFileVersion("1.4.3.0")]
+[assembly: AssemblyVersion("1.4.4.0")]
+[assembly: AssemblyFileVersion("1.4.4.0")]
 
 namespace MangabaRouterSetup
 {
@@ -479,14 +479,14 @@ namespace MangabaRouterSetup
                     existingToml = Regex.Replace(existingToml, @"(?m)^model\s*=\s*""mangaba-[^""]*""\r?\n", "");
                     existingToml = Regex.Replace(existingToml, @"(?m)^model_provider\s*=\s*""mangaba""\r?\n", "");
                     existingToml = Regex.Replace(existingToml, @"(?ms)^\[model_providers\.mangaba\].*?(?=^\[|\z)", "");
-                    existingToml = Regex.Replace(existingToml, @"(?ms)^\[profiles\.mangaba\].*?(?=^\[|\z)", "");
+                    existingToml = Regex.Replace(existingToml, @"(?ms)^\[profiles\.mangaba(?:-[a-z0-9-]+)?\].*?(?=^\[|\z)", "");
                     existingToml = Regex.Replace(existingToml, @"(?ms)^\[mcp_servers\.mangaba-ai(?:\.env)?\].*?(?=^\[|\z)", "");
                     existingToml = existingToml.Trim();
                 }
 
                 string escapedSharedMcp = JsonEscape(sharedMcpPath);
                 string mangabaToml =
-                    "# Mangaba.AI (Perfil isolado + MCP — preserva modelos OpenAI no Codex Desktop App)\n" +
+                    "# Mangaba.AI (Perfis isolados + MCP — preserva modelos OpenAI no Codex Desktop App)\n" +
                     "[model_providers.mangaba]\n" +
                     "name = \"Mangaba.AI\"\n" +
                     "base_url = \"" + baseUrlV1 + "\"\n" +
@@ -494,6 +494,27 @@ namespace MangabaRouterSetup
                     "wire_api = \"responses\"\n\n" +
                     "[profiles.mangaba]\n" +
                     "model = \"" + orchestrator + "\"\n" +
+                    "model_provider = \"mangaba\"\n\n" +
+                    "[profiles.mangaba-coder]\n" +
+                    "model = \"mangaba-coder\"\n" +
+                    "model_provider = \"mangaba\"\n\n" +
+                    "[profiles.mangaba-titan]\n" +
+                    "model = \"mangaba-titan\"\n" +
+                    "model_provider = \"mangaba\"\n\n" +
+                    "[profiles.mangaba-raciocinio]\n" +
+                    "model = \"mangaba-raciocinio\"\n" +
+                    "model_provider = \"mangaba\"\n\n" +
+                    "[profiles.mangaba-agente]\n" +
+                    "model = \"mangaba-agente\"\n" +
+                    "model_provider = \"mangaba\"\n\n" +
+                    "[profiles.mangaba-longo]\n" +
+                    "model = \"mangaba-longo\"\n" +
+                    "model_provider = \"mangaba\"\n\n" +
+                    "[profiles.mangaba-fast]\n" +
+                    "model = \"mangaba-fast\"\n" +
+                    "model_provider = \"mangaba\"\n\n" +
+                    "[profiles.mangaba-mini]\n" +
+                    "model = \"mangaba-mini\"\n" +
                     "model_provider = \"mangaba\"\n\n" +
                     "[mcp_servers.mangaba-ai]\n" +
                     "command = \"node\"\n" +
@@ -518,7 +539,9 @@ namespace MangabaRouterSetup
                     "$b64 = [IO.File]::ReadAllText($vaultFile).Trim()\n" +
                     "$dec = [Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($b64), $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)\n" +
                     "$env:MANGABA_API_KEY = [Text.Encoding]::UTF8.GetString($dec).Trim()\n" +
-                    "& codex -p mangaba @args\n";
+                    "$hasProfile = $false\n" +
+                    "foreach ($a in $args) { if ($a -eq '-p' -or $a -eq '--profile') { $hasProfile = $true; break } }\n" +
+                    "if ($hasProfile) { & codex @args } else { & codex -p mangaba @args }\n";
                 string codexCmd =
                     "@echo off\r\n" +
                     "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\\scripts\\run-codex.ps1\" %*\r\n";
